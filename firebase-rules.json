@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "wishes": {
+      ".read": true,
+      ".indexOn": ["ts"],
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['name','message','attend','ts'])",
+        "name":    { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+        "message": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 400" },
+        "attend":  { ".validate": "newData.val() == 'hadir' || newData.val() == 'tidak' || newData.val() == 'ragu'" },
+        "guests":  { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
+        "ts":      { ".validate": "newData.isNumber()" },
+        "$other":  { ".validate": false }
+      }
+    }
+  }
+}
