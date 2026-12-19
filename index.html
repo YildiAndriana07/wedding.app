@@ -303,8 +303,8 @@ const C = {
   venue:{name:'Kediaman Mempelai Wanita', addr:'Ds. Ciherang RT. 02 RW. 01, Kec. Cibeber, Kab. Lebak – Banten'},
   map:'https://maps.app.goo.gl/9knK4naQ99BkTCF2A',
   accounts:[
-    {bank:'DANA', no:'081216288359', name:'Teh Ilah.'},
-    {bank:'SeaBank', no:'901353041274', name:'Ka Mugni.'}
+    {bank:'SeaBank', no:'901353041274', name:'Mugni Labib.'},
+    {bank:'DANA', no:'081216288359', name:'Nia Nurjamilah.'}
   ]
 };
 /* ====================================== */
@@ -384,9 +384,14 @@ let wishes=[],store=null,live=false;const seen=new Set();
 /* ===== UCAPAN TERSIMPAN PERMANEN (Firebase Realtime Database) =====
    Isi dengan URL database Anda, contoh:
    'https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app'  (tanpa garis miring di akhir) */
-const FB_URL='http://127.0.0.1:8765';
+const FB_URL=('https://undangan-nikah-ilah-mugni-default-rtdb.asia-southeast1.firebasedatabase.app').trim().replace(/\/+$/,'').replace(/\.json$/,'');
+function why(e){const s=String(e&&e.message||e);
+  if(/post 401|post 403/.test(s))return 'Izin database ditolak (pastikan Rules Firebase sudah di-Publish).';
+  if(/post 404/.test(s))return 'Alamat database salah.';
+  if(/Failed to fetch|NetworkError|Load failed/i.test(s))return 'Alamat database salah atau tidak ada internet.';
+  return 'Periksa koneksi internet lalu coba lagi. ('+s+')'}
 async function fbLoad(){
-  const r=await fetch(FB_URL+'/wishes.json?orderBy=%22ts%22&limitToLast=200',{cache:'no-store'});
+  const r=await fetch(FB_URL+'/wishes.json',{cache:'no-store'});
   if(!r.ok)throw new Error('load '+r.status);
   const o=(await r.json())||{};
   wishes=Object.entries(o).map(([id,v])=>({id,...v}));render();
@@ -437,13 +442,13 @@ $('form').addEventListener('submit',async e=>{
   if(!w.name||!w.message){m.className='msg err';m.textContent='Nama dan ucapan wajib diisi.';return}
   btn.disabled=true;m.className='msg';m.textContent='Mengirim…';
   try{
-    if(FB_URL){const r=await fetch(FB_URL+'/wishes.json',{method:'POST',body:JSON.stringify(w)});if(!r.ok)throw new Error('post '+r.status);await fbLoad()}else if(store){await store.add(w)}else{wishes.push(w);render()}
+    if(FB_URL){const r=await fetch(FB_URL+'/wishes.json',{method:'POST',body:JSON.stringify(w)});if(!r.ok)throw new Error('post '+r.status);try{await fbLoad()}catch(_){wishes.push(w);render()}}else if(store){await store.add(w)}else{wishes.push(w);render()}
     m.className='msg ok';
     m.textContent=(store||FB_URL)?'Terima kasih, ucapan Anda telah terkirim 🤍':'';
     $('fMsg').value='';
   }catch(err){
     m.className='msg err';
-    m.textContent='Maaf, ucapan belum dapat dikirim. Periksa koneksi internet Anda lalu coba lagi.';
+    m.textContent='Maaf, ucapan belum dapat dikirim. '+why(err);
   }
   btn.disabled=false;
 });
